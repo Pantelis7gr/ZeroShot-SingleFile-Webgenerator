@@ -13,6 +13,26 @@ from metrics import GenerationStats
 # =====================================================================
 
 
+def capture_screenshot(index_path: Path) -> None:
+    try:
+        from playwright.sync_api import Error, sync_playwright
+    except ImportError:
+        print("Screenshot skipped. Install Playwright with `python -m pip install playwright`.")
+        return
+
+    screenshot_path = index_path.with_name("screenshot.png")
+    try:
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(channel="chrome", chromium_sandbox=True)
+            page = browser.new_page(viewport={"width": 1440, "height": 900})
+            page.goto(index_path.resolve().as_uri(), timeout=15_000)
+            page.screenshot(path=screenshot_path, full_page=True, timeout=15_000)
+    except Error as error:
+        print(f"Screenshot failed for {index_path}: {error}")
+        return
+
+    print(f"Saved screenshot to {screenshot_path}")
+
 
 def generate_website(model_name: str, promptNum: int):
 
@@ -44,6 +64,7 @@ def generate_website(model_name: str, promptNum: int):
     )
 
     end_time = time.time()
+    stats.add_ollama_metrics(response)
     raw_output = response["message"]["content"]
 
     # Regex patterns
@@ -70,14 +91,15 @@ def generate_website(model_name: str, promptNum: int):
         if not output_dir.exists():
             output_dir.mkdir(parents=True, exist_ok=True)
 
-            (output_dir / "index.html").write_text(html_code, encoding="utf-8")
+            index_path = output_dir / "index.html"
+            index_path.write_text(html_code, encoding="utf-8")
             (output_dir / "prompt.json").write_text(json.dumps(prompts[promptNum]), encoding="utf-8")
             #open on browser
-            index_file_uri = (output_dir / "index.html").resolve().as_uri()
-            webbrowser.open(index_file_uri)
+            webbrowser.open(index_path.resolve().as_uri())
             break
 
     stats.total_runtime = time.time() - start_time
+    capture_screenshot(index_path)
     return stats
 
 if __name__ == "__main__":

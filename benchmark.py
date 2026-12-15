@@ -10,31 +10,20 @@ from metrics import GenerationStats
 
 
 MODELS = [
-    # "goated-coder:latest",
-    # "my-custom-model:latest",
-    # "deepseek-coder:latest",
-    # "granite-q8",
-    # "nemotron-ud4",
-    "qwen2.5-coder:3b",
-    # "gemma2:2b",
-    # "llama3.2:3b",
-    # "phi4-mini:latest",
-     "ministral-3:3b",
-    # "qwen2.5-coder:7b",
-     "gemma4:e4b",
-     "qwen3:4b"
+    "qwen3:4b",
+    "gemma4:e4b",
 ]
 
-with open("prompt.json", "r") as f:
-    prompts = json.load(f)
+CSV_FILENAME = "bench_res.csv"
 
-for x in range(len(prompts)):
-    WEBSITE_NAME = prompts[x]["website_name"]
-    CSV_FILENAME = "bench_res.csv"
+def main():
+    with open("prompt.json", "r", encoding="utf-8") as f:
+        prompts = json.load(f)
 
-    def main():
+    for prompt_index, prompt in enumerate(prompts):
+        website_name = prompt["website_name"]
         print("=" * 60)
-        print("🚀 STARTING MULTI-MODEL BENCHMARK RUN FOR WEBSITE:", WEBSITE_NAME)
+        print("🚀 STARTING MULTI-MODEL BENCHMARK RUN FOR WEBSITE:", website_name)
         print("=" * 60 + "\n")
 
         results = []
@@ -46,10 +35,10 @@ for x in range(len(prompts)):
 
             try:
                 # 1. Run generation and return GenerationStats object
-                stats = generate_website(model_name=model, promptNum=x)
+                stats = generate_website(model_name=model, promptNum=prompt_index)
 
                 # 2. Store success record
-                results.append(stats.to_dict(model_name=model, website_name=WEBSITE_NAME, status="SUCCESS"))
+                results.append(stats.to_dict(model_name=model, website_name=website_name, status="SUCCESS"))
                 print(f"✅ Successfully completed metrics collection for {model}\n")
 
             except Exception as e:
@@ -57,7 +46,7 @@ for x in range(len(prompts)):
                 empty_stats = GenerationStats()
                 results.append(empty_stats.to_dict(
                     model_name=model,
-                    website_name=WEBSITE_NAME,
+                    website_name=website_name,
                     status="FAILED"
                 ))
                 print(f"❌ Generation failed for model {model}: {e}\n")
@@ -78,7 +67,5 @@ for x in range(len(prompts)):
                 writer.writerows(results)
 
             print(f"✅ All models processed! Saved {len(results)} row(s) to '{CSV_FILENAME}'.")
-    break
-
 if __name__ == "__main__":
     main()

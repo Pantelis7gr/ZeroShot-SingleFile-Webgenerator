@@ -10,6 +10,7 @@ The project also records generation runtime and model throughput data for compar
 - Uses prompt data from `prompt.json`
 - Saves each generated website in a timestamp-free, numbered output directory
 - Opens the generated `index.html` in the system browser
+- Saves a full-page `screenshot.png` beside each generated `index.html`
 - Benchmarks multiple Ollama models and appends results to `bench_res.csv`
 - Tracks generation time and Ollama token metrics
 
@@ -30,6 +31,7 @@ bench_res.csv    Benchmark results
 - Python 3.10 or newer
 - [Ollama](https://ollama.com/) running locally
 - The Python `ollama` package
+- Google Chrome and the Python `playwright` package for screenshots
 
 ## Setup
 
@@ -47,10 +49,10 @@ python -m venv .venv
 .venv\Scripts\Activate.ps1
 ```
 
-Install the Ollama Python package:
+Install the Python packages:
 
 ```powershell
-python -m pip install ollama
+python -m pip install ollama playwright
 ```
 
 Install Ollama, start the local service, and pull at least one model used by the project:
@@ -74,10 +76,13 @@ Each successful generation creates a directory such as:
 ```text
 outputs/qwen2.5-coder_3b/Input Action Widget_1/
 ├── index.html
-└── prompt.json
+├── prompt.json
+└── screenshot.png
 ```
 
 The default browser opens the generated page automatically. Existing numbered directories are not overwritten.
+
+Playwright captures the full page in headless Chrome using a 1440 × 900 viewport. Screenshot capture runs after the generation runtime is recorded. If capture fails, the generator reports the error and keeps the HTML and benchmark metrics.
 
 ## Run a Benchmark
 

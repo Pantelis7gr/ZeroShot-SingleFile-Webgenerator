@@ -1,6 +1,9 @@
 from dataclasses import dataclass
 from datetime import datetime
+from typing import TYPE_CHECKING
 
+if TYPE_CHECKING:
+    from ollama import ChatResponse
 
 
 @dataclass
@@ -35,13 +38,13 @@ class GenerationStats:
         """Calculates latency per token."""
         return self.eval_duration / self.num_generated_tokens if self.num_generated_tokens > 0 else 0.0
 
-    def add_ollama_metrics(self, response: dict):
-        """Extracts and accumulates metrics from an Ollama response dictionary."""
+    def add_ollama_metrics(self, response: "ChatResponse | dict") -> None:
+        """Extracts and accumulates metrics from an Ollama response."""
         # Ollama gives durations in nanoseconds (1s = 1e9 ns)
-        self.model_load_time += response.get('load_duration', 0) / 1e9
-        self.input_token_count += response.get('prompt_eval_count', 0)
-        self.num_generated_tokens += response.get('eval_count', 0)
-        self.eval_duration += response.get('eval_duration', 0) / 1e9
+        self.model_load_time += (response.get('load_duration') or 0) / 1e9
+        self.input_token_count += response.get('prompt_eval_count') or 0
+        self.num_generated_tokens += response.get('eval_count') or 0
+        self.eval_duration += (response.get('eval_duration') or 0) / 1e9
 
     def to_dict(self, model_name: str, website_name: str, status: str = "SUCCESS") -> dict:
         """Returns stats as a dictionary for CSV exporting."""
