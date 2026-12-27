@@ -61,6 +61,7 @@ def generate_website(model_name: str, promptNum: int):
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt},
         ],
+        temperature=0.6, #keep a balance between creativity and reliability
     )
 
     end_time = time.time()
