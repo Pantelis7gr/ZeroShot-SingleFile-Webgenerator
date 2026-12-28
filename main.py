@@ -44,7 +44,7 @@ def generate_website(model_name: str, promptNum: int):
     user_prompt = prompts[promptNum]["html"] + prompts[promptNum]["style"] + prompts[promptNum]["js"]
 
     system_prompt = """
-    You are an automated web generator. Build a complete, responsive, single-file HTML5 web app.
+    You are an expert web developer. Build a complete, responsive, single-file HTML5 web app.
     Strict Rules:
     1. Put all CSS in <style> inside <head>, and all JS in <script> before </body>.
     2. No external local files. Use vanilla HTML/CSS/JS and inline SVGs for icons.
